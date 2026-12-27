@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -37,6 +38,15 @@ class NetworkSetting extends _$NetworkSetting with AutoDisposeNotifierMixin {
 }
 
 @riverpod
+class TailscaleSetting extends _$TailscaleSetting
+    with AutoDisposeNotifierMixin {
+  @override
+  Tailscale build() {
+    return const Tailscale();
+  }
+}
+
+@riverpod
 class ThemeSetting extends _$ThemeSetting with AutoDisposeNotifierMixin {
   @override
   ThemeProps build() {
@@ -57,14 +67,6 @@ class CurrentProfileId extends _$CurrentProfileId
 class DavSetting extends _$DavSetting with AutoDisposeNotifierMixin {
   @override
   DAVProps? build() {
-    return null;
-  }
-}
-
-@riverpod
-class XboardSetting extends _$XboardSetting with AutoDisposeNotifierMixin {
-  @override
-  XboardAccount? build() {
     return null;
   }
 }
@@ -93,6 +95,27 @@ class _PatchClashConfig extends _$PatchClashConfig
   PatchClashConfig build() {
     return const PatchClashConfig();
   }
+
+  @override
+  set value(PatchClashConfig value) {
+    if (isUsableMixedPort(value.mixedPort)) {
+      state = value;
+      return;
+    }
+    commonPrint.log(
+      'mixed-port ${value.mixedPort} refused, kept ${state.mixedPort}',
+      logLevel: LogLevel.warning,
+    );
+    state = value.copyWith(mixedPort: state.mixedPort);
+  }
+}
+
+@riverpod
+class XboardSetting extends _$XboardSetting with AutoDisposeNotifierMixin {
+  @override
+  XboardAccount? build() {
+    return null;
+  }
 }
 
 @riverpod
@@ -112,11 +135,12 @@ Config _config(Ref ref) {
   final themeProps = ref.watch(themeSettingProvider);
   final currentProfileId = ref.watch(currentProfileIdProvider);
   final davProps = ref.watch(davSettingProvider);
-  final xboardAccount = ref.watch(xboardSettingProvider);
   final hotKeyActions = ref.watch(hotKeyActionsProvider);
   final proxiesStyleProps = ref.watch(proxiesStyleSettingProvider);
   final patchClashConfig = ref.watch(patchClashConfigProvider);
   final excludeSSIDs = ref.watch(excludeSSIDsProvider);
+  final tailscale = ref.watch(tailscaleSettingProvider);
+  final xboardAccount = ref.watch(xboardSettingProvider);
   return Config(
     appSettingProps: appSettingProps,
     windowProps: windowProps,
@@ -125,11 +149,12 @@ Config _config(Ref ref) {
     themeProps: themeProps,
     currentProfileId: currentProfileId,
     davProps: davProps,
-    xboardAccount: xboardAccount,
     hotKeyActions: hotKeyActions,
     proxiesStyleProps: proxiesStyleProps,
     patchClashConfig: patchClashConfig,
     excludeSSIDs: excludeSSIDs,
+    tailscale: tailscale,
+    xboardAccount: xboardAccount,
   );
 }
 
@@ -141,13 +166,14 @@ void writeConfig(Ref ref, Config config) {
   ref.read(themeSettingProvider.notifier).value = config.themeProps;
   ref.read(currentProfileIdProvider.notifier).value = config.currentProfileId;
   ref.read(davSettingProvider.notifier).value = config.davProps;
-  ref.read(xboardSettingProvider.notifier).value = config.xboardAccount;
   ref.read(hotKeyActionsProvider.notifier).value = config.hotKeyActions;
   ref.read(proxiesStyleSettingProvider.notifier).value =
       config.proxiesStyleProps;
   ref.read(patchClashConfigProvider.notifier).value = config.patchClashConfig
       .ensureControllerSecret();
   ref.read(excludeSSIDsProvider.notifier).value = config.excludeSSIDs;
+  ref.read(tailscaleSettingProvider.notifier).value = config.tailscale;
+  ref.read(xboardSettingProvider.notifier).value = config.xboardAccount;
 }
 
 List<Override> buildConfigOverrides(Config config) {
@@ -161,7 +187,6 @@ List<Override> buildConfigOverrides(Config config) {
       (_, _) => config.currentProfileId,
     ),
     davSettingProvider.overrideWithBuild((_, _) => config.davProps),
-    xboardSettingProvider.overrideWithBuild((_, _) => config.xboardAccount),
     hotKeyActionsProvider.overrideWithBuild((_, _) => config.hotKeyActions),
     proxiesStyleSettingProvider.overrideWithBuild(
       (_, _) => config.proxiesStyleProps,
@@ -170,5 +195,7 @@ List<Override> buildConfigOverrides(Config config) {
       (_, _) => config.patchClashConfig,
     ),
     excludeSSIDsProvider.overrideWithBuild((_, _) => config.excludeSSIDs),
+    tailscaleSettingProvider.overrideWithBuild((_, _) => config.tailscale),
+    xboardSettingProvider.overrideWithBuild((_, _) => config.xboardAccount),
   ];
 }

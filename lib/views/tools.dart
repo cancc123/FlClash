@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -15,7 +16,10 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'config/advanced.dart';
+import 'config/dns.dart';
+import 'config/mitm.dart';
+import 'config/network.dart';
+import 'config/tailscale.dart';
 import 'developer.dart';
 import 'disclaimer.dart';
 import 'theme.dart';
@@ -28,11 +32,25 @@ class ToolsView extends ConsumerStatefulWidget {
 }
 
 class _ToolViewState extends ConsumerState<ToolsView> {
+  late final ScrollController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = sheetScrollController(context);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   Widget _buildNavigationMenuItem(NavigationItem navigationItem) {
     return ListItem.open(
       leading: GlyphIcon(navigationItem.glyph),
       title: Text(navigationItem.label.label),
-      widget: navigationItem.builder(context),
+      builder: navigationItem.builder,
       forceFull: navigationItem.modes.contains(NavigationItemMode.moreFull),
     );
   }
@@ -48,6 +66,18 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     );
   }
 
+  Widget _getCoreList() {
+    return generateSection(
+      title: context.appLocalizations.coreGroup,
+      items: [
+        const _NetworkItem(),
+        const _DnsItem(),
+        if (system.isAndroid) const _AccessItem(),
+        const TailscaleEntry(),
+      ],
+    );
+  }
+
   Widget _getSettingList() {
     // The page itself is titled 设置, so its first group carries no header.
     return generateSection(
@@ -56,8 +86,6 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         const _LocaleItem(),
         const _ThemeItem(),
         if (system.isDesktop) const _HotkeyItem(),
-        if (system.isAndroid) const _AccessItem(),
-        const _AdvancedConfigItem(),
         const _GeneralItem(),
       ],
     );
@@ -68,34 +96,27 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     final developerMode = ref.watch(
       appSettingProvider.select((state) => state.developerMode),
     );
+    final navigation = ref
+        .watch(moreToolsSelectorStateProvider)
+        .navigationItems;
     final items = [
-      Consumer(
-        builder: (_, ref, _) {
-          final state = ref.watch(moreToolsSelectorStateProvider);
-          if (state.navigationItems.isEmpty) {
-            return Container();
-          }
-          return generateSection(
-            items: state.navigationItems.map(_buildNavigationMenuItem),
-          );
-        },
-      ),
       _getSettingList(),
+      if (navigation.isNotEmpty)
+        generateSection(items: navigation.map(_buildNavigationMenuItem)),
+      _getCoreList(),
+      const MitmSection(),
       _getOtherList(developerMode),
     ];
     return Scaffold(
       title: context.appLocalizations.settings,
+      isLoading: ref.watch(loadingProvider(LoadingTag.mitm)),
       body: Builder(
-        builder: (context) => PrismListView(
+        builder: (context) => SectionsView.builder(
           key: toolsStoreKey,
+          controller: _controller,
           itemCount: items.length,
           itemBuilder: (_, index) => items[index],
-          padding: EdgeInsets.only(
-            left: 16,
-            right: 16,
-            top: context.sectionsTopPadding,
-            bottom: 20 + context.bottomInset,
-          ),
+          bottom: 20,
         ),
       ),
     );
@@ -119,14 +140,18 @@ class _LocaleItem extends ConsumerWidget {
     return ListItem<Locale?>.options(
       leading: const GlyphIcon(AppGlyphs.language),
       title: Text(context.appLocalizations.language),
-      options: [null, ...AppLocalizations.delegate.supportedLocales],
+      options: [null, ...AppLocalizations.supportedLocales],
       onChanged: (Locale? locale) {
         ref
             .read(appSettingProvider.notifier)
             .update((state) => state.copyWith(locale: locale?.toString()));
       },
       textBuilder: (locale) => _getLocaleString(context, locale),
-      value: currentLocale,
+      value: currentLocale == null
+          ? null
+          : basicLocaleListResolution([
+              currentLocale,
+            ], AppLocalizations.supportedLocales),
     );
   }
 }
@@ -206,15 +231,29 @@ class _GeneralItem extends StatelessWidget {
   }
 }
 
-class _AdvancedConfigItem extends StatelessWidget {
-  const _AdvancedConfigItem();
+class _NetworkItem extends StatelessWidget {
+  const _NetworkItem();
+
+  @override
+  Widget build(BuildContext context) {
+    final title = context.appLocalizations.network;
+    return ListItem.open(
+      leading: const GlyphIcon(AppGlyphs.key),
+      title: Text(title),
+      widget: BaseScaffold(title: title, body: const NetworkListView()),
+    );
+  }
+}
+
+class _DnsItem extends StatelessWidget {
+  const _DnsItem();
 
   @override
   Widget build(BuildContext context) {
     return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.wrench),
-      title: Text(context.appLocalizations.advancedConfig),
-      widget: const AdvancedConfigView(),
+      leading: const GlyphIcon(AppGlyphs.dns),
+      title: const Text('DNS'),
+      widget: const DnsView(),
     );
   }
 }

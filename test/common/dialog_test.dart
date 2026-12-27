@@ -6,6 +6,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/disclaimer.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,6 +45,22 @@ Future<ProviderContainer> _pumpHost(
   return container;
 }
 
+String? _focusedButtonLabel() {
+  final button = FocusManager.instance.primaryFocus?.context
+      ?.findAncestorWidgetOfExactType<TextButton>();
+  if (button == null) return null;
+  final label = find.descendant(
+    of: find.byWidget(button),
+    matching: find.byType(Text),
+  );
+  return (label.evaluate().single.widget as Text).data;
+}
+
+Future<void> _press(WidgetTester tester, LogicalKeyboardKey key) async {
+  await tester.sendKeyEvent(key);
+  await tester.pumpAndSettle();
+}
+
 FilledButton _disclaimerAgreeButton(WidgetTester tester) {
   return tester.widget<FilledButton>(
     find.descendant(
@@ -51,11 +68,6 @@ FilledButton _disclaimerAgreeButton(WidgetTester tester) {
       matching: find.byType(FilledButton),
     ),
   );
-}
-
-Future<void> _agree(WidgetTester tester) async {
-  await tester.tap(find.text('Agree'));
-  await tester.pumpAndSettle();
 }
 
 /// [PrismApp] mounts the [BannerHost] above its navigator, so
@@ -78,7 +90,7 @@ Future<void> _pumpBannerHost(WidgetTester tester) async {
       container: container,
       child: PrismApp(
         navigatorKey: globalState.navigatorKey,
-        supportedLocales: AppLocalizations.delegate.supportedLocales,
+        supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) {
           globalState.measure = MeasureScope.of(context);
           return child!;
@@ -193,6 +205,75 @@ void main() {
     expect(await result, isFalse);
   });
 
+  testWidgets('on a remote, a long message opens on confirm and scrolls '
+      'from it', (tester) async {
+    await _pumpHost(tester, size: const Size(960, 540), remote: true);
+
+    final result = dialogs.showMessage(
+      message: TextSpan(text: List.filled(60, 'a release note').join('\n')),
+      autofocusConfirm: true,
+    );
+    await tester.pumpAndSettle();
+
+    final position = tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(AlertDialog),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position;
+    expect(_focusedButtonLabel(), 'Confirm');
+    expect(position.pixels, 0);
+
+    await _press(tester, LogicalKeyboardKey.arrowDown);
+    expect(position.pixels, greaterThan(0));
+    expect(_focusedButtonLabel(), 'Confirm');
+
+    await _press(tester, LogicalKeyboardKey.arrowUp);
+    expect(position.pixels, 0);
+    expect(_focusedButtonLabel(), 'Confirm');
+
+    await _press(tester, LogicalKeyboardKey.arrowLeft);
+    expect(_focusedButtonLabel(), 'Cancel');
+    await _press(tester, LogicalKeyboardKey.arrowRight);
+    expect(_focusedButtonLabel(), 'Confirm');
+
+    await _press(tester, LogicalKeyboardKey.select);
+    expect(await result, isTrue);
+  });
+
+  testWidgets('on a remote, a message that asks for no autofocus opens on '
+      'cancel', (tester) async {
+    await _pumpHost(tester, remote: true);
+
+    final result = dialogs.showMessage(message: const TextSpan(text: 'body'));
+    await tester.pumpAndSettle();
+    expect(_focusedButtonLabel(), 'Cancel');
+
+    await _press(tester, LogicalKeyboardKey.select);
+    expect(await result, isFalse);
+  });
+
+  testWidgets('without a remote, a message opens with no button focused', (
+    tester,
+  ) async {
+    await _pumpHost(tester);
+
+    final result = dialogs.showMessage(
+      message: const TextSpan(text: 'body'),
+      autofocusConfirm: true,
+    );
+    await tester.pumpAndSettle();
+    expect(_focusedButtonLabel(), isNull);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(await result, isFalse);
+  });
+
   testWidgets('showCommonDialog returns the value the child pops', (
     tester,
   ) async {
@@ -292,7 +373,8 @@ void main() {
       final agreed = requestDisclaimerConsent();
       await tester.pumpAndSettle();
       expect(find.text('Data collection and privacy'), findsOneWidget);
-      await _agree(tester);
+      await tester.tap(find.text('Agree'));
+      await tester.pumpAndSettle();
       expect(await agreed, isTrue);
 
       final declined = requestDisclaimerConsent();
@@ -325,7 +407,8 @@ void main() {
     );
     expect(_disclaimerAgreeButton(tester).onPressed, isNotNull);
 
-    await _agree(tester);
+    await tester.tap(find.text('Agree'));
+    await tester.pumpAndSettle();
     expect(await agreed, isTrue);
   });
 
@@ -376,7 +459,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(_disclaimerAgreeButton(tester).onPressed, isNotNull);
 
-    await _agree(tester);
+    await tester.tap(find.text('Agree'));
+    await tester.pumpAndSettle();
+    expect(await agreed, isTrue);
+  });
+
+  testWidgets('disclaimer agree accepts without another dialog', (
+    tester,
+  ) async {
+    await _pumpHost(tester);
+
+    final agreed = requestDisclaimerConsent();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Agree'));
+    await tester.pumpAndSettle();
+    expect(find.text('Restate the statement'), findsNothing);
+    expect(find.byType(DisclaimerView), findsNothing);
     expect(await agreed, isTrue);
   });
 

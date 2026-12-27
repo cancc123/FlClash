@@ -285,17 +285,17 @@ void main() {
         body: {
           'status': 'success',
           'data': {
-            'token': '6e7088789e613e73fa41ab09b6eb072b',
+            'token': '0123456789abcdef0123456789abcdef',
             'auth_data': 'Bearer abc',
             'is_admin': false,
           },
         },
       );
       final signIn = await client.register(
-        username: 'flclashtest',
-        password: 'Flclash.2026',
+        username: 'fixture-user',
+        password: 'fixture-pass-2',
       );
-      expect(signIn.token, '6e7088789e613e73fa41ab09b6eb072b');
+      expect(signIn.token, '0123456789abcdef0123456789abcdef');
       expect(signIn.authData, 'Bearer abc');
     });
   });

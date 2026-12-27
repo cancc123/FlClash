@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const account = XboardAccount(
     username: 'can',
-    password: 'xx023136',
+    password: 'fixture-pass',
     authData: 'Bearer abc',
-    subscribeToken: '6e7088789e613e73fa41ab09b6eb072b',
+    subscribeToken: '0123456789abcdef0123456789abcdef',
     profileId: 42,
     upload: 1856223824,
     download: 20446111913,
@@ -17,16 +17,16 @@ void main() {
 
   test('round-trips through the config json', () {
     final json = jsonEncode(account.toJson());
-    expect(json, isNot(contains('xx023136')));
+    expect(json, isNot(contains('fixture-pass')));
     expect(json, isNot(contains('Bearer abc')));
 
     final restored = XboardAccount.fromJson(
       jsonDecode(json) as Map<String, Object?>,
     );
     expect(restored.username, 'can');
-    expect(restored.password, 'xx023136');
+    expect(restored.password, 'fixture-pass');
     expect(restored.authData, 'Bearer abc');
-    expect(restored.subscribeToken, '6e7088789e613e73fa41ab09b6eb072b');
+    expect(restored.subscribeToken, '0123456789abcdef0123456789abcdef');
     expect(restored.profileId, 42);
     expect(restored.total, 322122547200);
   });
@@ -40,7 +40,7 @@ void main() {
   });
 
   test('toString keeps the secrets out of a log line', () {
-    expect(account.toString(), isNot(contains('xx023136')));
+    expect(account.toString(), isNot(contains('fixture-pass')));
     expect(account.toString(), isNot(contains('Bearer abc')));
   });
 

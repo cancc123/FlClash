@@ -50,7 +50,7 @@ const _logInSuccess = {
   'status': 'success',
   'message': '操作成功',
   'data': {
-    'token': '6e7088789e613e73fa41ab09b6eb072b',
+    'token': '0123456789abcdef0123456789abcdef',
     'auth_data': 'Bearer 10YcrlCgwa0FmteIxYBDawTbgWVYNOhVmg97MrU428f8682a',
     'is_admin': false,
   },
@@ -61,7 +61,7 @@ Map<String, Object?> _subscribeSuccess({int expire = 1811864060}) => {
   'status': 'success',
   'message': '操作成功',
   'data': {
-    'subscribe_url': 'https://xp.loveccvv.shop/s/6e7088789e613e73fa41ab09b6eb072b',
+    'subscribe_url': 'https://xp.loveccvv.shop/s/0123456789abcdef0123456789abcdef',
     'expired_at': expire,
     'u': 1856223824,
     'd': 20446111913,
@@ -78,7 +78,7 @@ void main() {
         username: 'can',
         password: 'secret',
       );
-      expect(signIn.token, '6e7088789e613e73fa41ab09b6eb072b');
+      expect(signIn.token, '0123456789abcdef0123456789abcdef');
       expect(signIn.authData, startsWith('Bearer '));
     });
 
@@ -141,7 +141,7 @@ void main() {
       final subscription = await client.subscription(authData: 'Bearer x');
       final uri = Uri.parse(subscription.subscribeUrl);
       expect(uri.host, 'xp.loveccvv.shop');
-      expect(uri.path, '/s/6e7088789e613e73fa41ab09b6eb072b');
+      expect(uri.path, '/s/0123456789abcdef0123456789abcdef');
       expect(uri.queryParameters['flag'], startsWith('flclash/'),
           reason: '面板按 flag 里的版本决定是否下发 Hysteria2 等新协议节点');
       expect(subscription.upload, 1856223824);
@@ -211,7 +211,7 @@ void main() {
 
     test('rewrites a private address', () {
       final uri = Uri.parse(
-        XboardClient.resolveSubscribeUrl('http://192.168.10.13:7001/s/abc'),
+        XboardClient.resolveSubscribeUrl('http://10.0.0.5:7001/s/abc'),
       );
       expect(uri.host, 'loveccvv.shop');
       expect(uri.path, '/s/abc');

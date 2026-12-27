@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('a secret never lands in the config as plain text', () {
-    const secret = 'xx023136';
+    const secret = 'fixture-pass';
     final encoded = encodeSecret(secret);
     expect(encoded, isNot(contains(secret)));
     expect(encoded, startsWith('v1.'));

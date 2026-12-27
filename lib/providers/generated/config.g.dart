@@ -216,6 +216,58 @@ abstract class _$NetworkSetting extends $Notifier<NetworkProps> {
   }
 }
 
+@ProviderFor(TailscaleSetting)
+final tailscaleSettingProvider = TailscaleSettingProvider._();
+
+final class TailscaleSettingProvider
+    extends $NotifierProvider<TailscaleSetting, Tailscale> {
+  TailscaleSettingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tailscaleSettingProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tailscaleSettingHash();
+
+  @$internal
+  @override
+  TailscaleSetting create() => TailscaleSetting();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Tailscale value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Tailscale>(value),
+    );
+  }
+}
+
+String _$tailscaleSettingHash() => r'fa77d5ca833e50c8614f8f29f689560ac210106f';
+
+abstract class _$TailscaleSetting extends $Notifier<Tailscale> {
+  Tailscale build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<Tailscale, Tailscale>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Tailscale, Tailscale>,
+              Tailscale,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(ThemeSetting)
 final themeSettingProvider = ThemeSettingProvider._();
 
@@ -372,58 +424,6 @@ abstract class _$DavSetting extends $Notifier<DAVProps?> {
   }
 }
 
-@ProviderFor(XboardSetting)
-final xboardSettingProvider = XboardSettingProvider._();
-
-final class XboardSettingProvider
-    extends $NotifierProvider<XboardSetting, XboardAccount?> {
-  XboardSettingProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'xboardSettingProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$xboardSettingHash();
-
-  @$internal
-  @override
-  XboardSetting create() => XboardSetting();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(XboardAccount? value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<XboardAccount?>(value),
-    );
-  }
-}
-
-String _$xboardSettingHash() => r'a8bb1692876653fb1dae735ad0a1d5cb8c3c8b85';
-
-abstract class _$XboardSetting extends $Notifier<XboardAccount?> {
-  XboardAccount? build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<XboardAccount?, XboardAccount?>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<XboardAccount?, XboardAccount?>,
-              XboardAccount?,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
 @ProviderFor(HotKeyActions)
 final hotKeyActionsProvider = HotKeyActionsProvider._();
 
@@ -561,7 +561,7 @@ final class _PatchClashConfigProvider
   }
 }
 
-String _$_patchClashConfigHash() => r'2a02c8f1ff5746c6c0b2248343bd729d4f2a5886';
+String _$_patchClashConfigHash() => r'e9aa4d9fc05a451921a756e5246c5947e8b5b820';
 
 abstract class _$PatchClashConfig extends $Notifier<PatchClashConfig> {
   PatchClashConfig build();
@@ -574,6 +574,58 @@ abstract class _$PatchClashConfig extends $Notifier<PatchClashConfig> {
             as $ClassProviderElement<
               AnyNotifier<PatchClashConfig, PatchClashConfig>,
               PatchClashConfig,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(XboardSetting)
+final xboardSettingProvider = XboardSettingProvider._();
+
+final class XboardSettingProvider
+    extends $NotifierProvider<XboardSetting, XboardAccount?> {
+  XboardSettingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'xboardSettingProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$xboardSettingHash();
+
+  @$internal
+  @override
+  XboardSetting create() => XboardSetting();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(XboardAccount? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<XboardAccount?>(value),
+    );
+  }
+}
+
+String _$xboardSettingHash() => r'a8bb1692876653fb1dae735ad0a1d5cb8c3c8b85';
+
+abstract class _$XboardSetting extends $Notifier<XboardAccount?> {
+  XboardAccount? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<XboardAccount?, XboardAccount?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<XboardAccount?, XboardAccount?>,
+              XboardAccount?,
               Object?,
               Object?
             >;
@@ -671,4 +723,4 @@ final class _ConfigProvider extends $FunctionalProvider<Config, Config, Config>
   }
 }
 
-String _$_configHash() => r'68fb30d7c014d576ade7d0b12a69e839cccb10ea';
+String _$_configHash() => r'e2746fcafa19311f37be2999f38ce266d0aaad0e';

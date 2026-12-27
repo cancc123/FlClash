@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/features/form/form.dart';
-import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/profiles/xboard.dart';
@@ -15,6 +14,10 @@ class AddProfileMenu extends ConsumerWidget {
   const AddProfileMenu({super.key, required this.builder});
 
   final Widget Function(PopupOpen open) builder;
+
+  Future<void> _toXboard(BuildContext context) async {
+    await showXboardAccountSheet(context);
+  }
 
   Future<void> _toAdd(BuildContext context, WidgetRef ref) async {
     final profilesAction = ref.read(profilesActionProvider.notifier);
@@ -42,7 +45,7 @@ class AddProfileMenu extends ConsumerWidget {
     switch (res) {
       case null:
         return;
-      case [final single]:
+      case final NamedUrl single:
         unawaited(
           profilesAction.addProfileFromLink(
             single.url,
@@ -50,29 +53,22 @@ class AddProfileMenu extends ConsumerWidget {
             ageSecretKey: single.ageSecretKey,
           ),
         );
-      default:
-        unawaited(
-          profilesAction.addProfilesFromLinks([
-            for (final item in res) item.url,
-          ]),
-        );
+      case UrlBatch(:final urls):
+        unawaited(profilesAction.addProfilesFromLinks(urls));
     }
-  }
-
-  Future<void> _toXboard(BuildContext context) async {
-    await showXboardAccountSheet(context);
   }
 
   Future<void> _toSendFromPhone(WidgetRef ref) async {
     final profilesAction = ref.read(profilesActionProvider.notifier);
-    if (!(await app?.requestLocalNetworkPermission() ?? true)) {
+    final systemAction = ref.read(systemActionProvider.notifier);
+    if (!await systemAction.requestLocalNetworkPermission()) {
       final appLocalizations = currentAppLocalizations;
       final res = await dialogs.showMessage(
         message: TextSpan(text: appLocalizations.sendFromPhonePermissionDenied),
         confirmText: appLocalizations.settings,
       );
       if (res == true) {
-        await app?.openAppSettings();
+        await systemAction.openAppSettings();
       }
       return;
     }

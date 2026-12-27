@@ -182,7 +182,7 @@ class _XboardPlansViewState extends ConsumerState<XboardPlansView>
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
-            top: context.sectionsTopPadding,
+            top: context.contentTopPadding,
             bottom: 20 + context.bottomInset,
           ),
         children: [
@@ -317,7 +317,7 @@ class _XboardRefreshListState extends State<XboardRefreshList> {
                     child: widget.refreshing
                         ? const ActivityIndicator()
                         : GlyphIcon(
-                            AppGlyphs.cloudSync,
+                            AppGlyphs.sync,
                             size: 20,
                             color: context.colorScheme.primary.opacity60,
                           ),
